@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Business Intelligence Agent</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 60px auto;
+            padding: 30px;
+        }
+
+        .header {
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #666;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            padding: 15px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            resize: vertical;
+        }
+
+        button {
+            margin-top: 12px;
+            padding: 12px 28px;
+            border: none;
+            border-radius: 6px;
+            background: #222;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        #answer {
+            margin-top: 25px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            white-space: pre-wrap;
+            line-height: 1.6;
+            min-height: 80px;
+        }
+
+        .examples {
+            margin-top: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .examples span {
+            display: block;
+            margin-top: 6px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>Business Intelligence Agent</h1>
+
+        <div class="subtitle">
+            Ask questions about your Monday.com deals and work orders.
+        </div>
+    </div>
+
+    <div class="card">
+
+        <textarea
+            id="question"
+            placeholder="Ask a business question..."
+        ></textarea>
+
+        <button onclick="askQuestion()">Ask</button>
+
+        <div id="answer">
+            Your analysis will appear here.
+        </div>
+
+        <div class="examples">
+            <strong>Try asking:</strong>
+
+            <span>• How is our pipeline looking?</span>
+            <span>• What are our biggest deals?</span>
+            <span>• Which work orders are on hold?</span>
+            <span>• What data quality issues should leadership know about?</span>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+async function askQuestion() {
+
+    const question =
+        document.getElementById("question").value;
+
+    const answerBox =
+        document.getElementById("answer");
+
+    if (!question.trim()) {
+        answerBox.innerText =
+            "Please enter a question.";
+        return;
+    }
+
+    answerBox.innerText =
+        "Analyzing live Monday.com data...";
+
+    try {
+
+        const response = await fetch("/ask", {
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                question: question
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            answerBox.innerText =
+                "Unable to complete the analysis.";
+            return;
+        }
+
+        answerBox.innerText = data.answer;
+
+    } catch (error) {
+
+        answerBox.innerText =
+            "Unable to connect to the BI agent.";
+    }
+}
+
+</script>
+
+</body>
+</html>
