@@ -115,6 +115,7 @@ WORK ORDERS DATA:
         }
 
     except Exception as e:
+        print("ERROR IN /ask:", repr(e))
         return {
             "question": data.question,
             "answer": "I couldn't complete the analysis because one of the data or AI services is currently unavailable. Please try again."
